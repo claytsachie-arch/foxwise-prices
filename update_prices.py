@@ -39,7 +39,7 @@ INDICES = {
     "nikkei": ["^N225"], "hsi": ["^HSI"], "nifty": ["^NSEI"], "kospi": ["^KS11"],
 }
 FX = ["USD", "GBP", "EUR", "JPY", "HKD", "INR", "KRW"]  # shekels per one unit
-MAX_MOVE = {"share": 25.0, "crypto": 40.0, "index": 15.0}  # bigger daily moves are held back as suspect
+MAX_MOVE = {"share": 12.0, "crypto": 40.0, "index": 15.0}  # bigger daily moves are held back (carried forward) as suspect, as a possible split or bad data
 
 
 def log(*a):
