@@ -122,6 +122,7 @@ def build(target, prev):
             series, cur = got
             r = pick(series, unit_scale(cur), target)
             if not r:
+                log("  no bar for %s on %s; latest bars: %s (%s)" % (s, target, series[-3:], cur))
                 continue
             price, pct = r
             if pct is not None and abs(pct) > MAX_MOVE[kind]:
