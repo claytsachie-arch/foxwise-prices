@@ -1,0 +1,41 @@
+name: Update prices
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # after the US close: records today's closes
+    - cron: "30 6 * * 2-6"    # morning retry: fills yesterday if the evening run missed
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Day to build, YYYY-MM-DD (leave empty for the latest finished weekday)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch closing prices
+        env:
+          TARGET_DATE: ${{ github.event.inputs.date }}
+        run: python3 update_prices.py
+      - name: Save prices.json
+        run: |
+          if git diff --quiet -- prices.json; then
+            echo "No change"
+          else
+            D=$(python3 -c "import json;print(json.load(open('prices.json'))[0]['d'])")
+            git config user.name "foxwise-prices bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add prices.json
+            git commit -m "Prices $D"
+            git push
+          fi
