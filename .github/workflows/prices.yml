@@ -3,7 +3,9 @@ name: Update prices
 on:
   schedule:
     - cron: "30 22 * * 1-5"   # after the US close: records today's closes
-    - cron: "30 6 * * 2-6"    # morning retry: fills yesterday if the evening run missed
+    - cron: "30 6 * * 2-6"    # retries: fill yesterday's markets that the data feed published late
+    - cron: "30 12 * * 2-6"
+    - cron: "30 18 * * 2-6"
   workflow_dispatch:
     inputs:
       date:
