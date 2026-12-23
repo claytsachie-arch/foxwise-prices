@@ -206,9 +206,17 @@ def main():
     if not older:
         log("no earlier day to use as a template")
         return 1
-    doc, ok_shares, carried = build(target, older[0])
+    have = next((x for x in docs if x["d"] == target), None)
+    # A retry for a day already saved starts from that day, so it can only add figures, never lose them.
+    doc, ok_shares, carried = build(target, have or older[0])
+    if have:
+        for k, v in have.get("c", {}).items():
+            doc["c"].setdefault(k, v)
     log("shares confirmed: %d of %d" % (ok_shares, len(SHARES)))
     log("carried forward:", ", ".join(carried) or "none")
+    if have and ok_shares * 2 < len(SHARES):
+        log("retry found little new data; keeping the day already saved")
+        return 0
     if ok_shares * 2 < len(SHARES):
         log("FAILED: fewer than half of the shares could be confirmed; nothing written")
         return 1
